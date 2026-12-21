@@ -397,11 +397,11 @@ function song(s,t0){const q=60/s.bpm;let t=t0;for(const x of s.n.split(' ')){con
  s.ch.split(' ').forEach((c,i)=>{const b0=t0+(s.up+i*s.bar)*q,[r,x,y]=CH[c];for(let j=0;j<s.bar;j++){const h=b0+j*q;if(h>=t-.01)break;shake(h,j?.05:.09);if(s.bar===3?j===0:j%2===0)ding(r+12,h,.24,1);else{ding(x,h,.09,.6);ding(y,h,.09,.6)}}});return t}
 function more(){if(ac.currentTime<end-1.5)return;const n=SONGS.flatMap(s=>s.twice?[s,s]:[s]);end=song(n[k++%n.length],Math.max(end,ac.currentTime+.15))}
 function build(){if(ac)return;ac=new(self.AudioContext||self.webkitAudioContext);out=ac.createGain();out.gain.value=.5;const cp=ac.createDynamicsCompressor(),dl=ac.createDelay(1),fb=ac.createGain();dl.delayTime.value=.19;fb.gain.value=.22;out.connect(cp);out.connect(dl);dl.connect(fb).connect(dl);fb.connect(cp);cp.connect(ac.destination);noise=ac.createBuffer(1,ac.sampleRate*.1,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
-async function set(v,save){on=v;b.setAttribute('aria-pressed',v);b.lastElementChild.textContent=v?'Music on':'Play music';if(save)try{localStorage.setItem('santa-music',v?'on':'off')}catch{}
+async function set(v,save){on=v;b.setAttribute('aria-pressed',v);b.lastElementChild.textContent=v?'Music on':'Play music';if(save)try{sessionStorage.setItem('santa-music',v?'on':'off')}catch{}
  try{if(v){build();await ac.resume();clearInterval(tm);more();tm=setInterval(more,400)}else{clearInterval(tm);await ac?.suspend()}}catch(e){console.error(e)}}
 b.onclick=()=>set(!on,true);
 /* play on arrival where the browser allows it; most block sound until a tap, so there the front door gives them one */
-const gate=document.getElementById('gate');let quiet;try{quiet=localStorage.getItem('santa-music')==='off'}catch{}
+const gate=document.getElementById('gate');let quiet;try{quiet=sessionStorage.getItem('santa-music')==='off'}catch{}
 self.arrived=new Promise(async go=>{
  if(quiet)return go();
  try{build();ac.resume().catch(()=>{});for(let i=0;i<6&&ac.state!=='running';i++)await new Promise(r=>setTimeout(r,50))}catch{return go()}

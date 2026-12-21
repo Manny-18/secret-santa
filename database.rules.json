@@ -1,0 +1,30 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "groups": {
+      "$g": {
+        ".read": "$g.length >= 20",
+        "game": {
+          "settings": {
+            ".write": "$g.length >= 20 && (!data.exists() || !newData.exists() || newData.child('pub').val() === data.child('pub').val())",
+            ".validate": "newData.hasChildren(['size', 'budget', 'date', 'pub', 'lock'])"
+          },
+          "draw": {
+            ".write": "$g.length >= 20 && (!data.exists() || !newData.exists())"
+          },
+          "lock": {
+            ".write": "$g.length >= 20 && (!newData.exists() || !data.exists() || data.child('t').val() < now - 6000 || data.child('h').val() === newData.child('h').val())",
+            ".validate": "newData.child('h').isString() && newData.child('t').val() === now"
+          }
+        },
+        "people": {
+          "$p": {
+            ".write": "$g.length >= 20 && $p.length < 220 && (!data.exists() || !newData.exists() || newData.child('key').val() === data.child('key').val())",
+            ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 24 && newData.child('key').isString() && (!newData.child('bio').exists() || (newData.child('bio').isString() && newData.child('bio').val().length <= 500))"
+          }
+        }
+      }
+    }
+  }
+}

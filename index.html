@@ -371,6 +371,15 @@ render();
 #mus[aria-pressed=false] svg{opacity:.55}
 @media(max-width:600px){#mus{width:46px;padding:0;justify-content:center;right:8px;bottom:10px}#mus span{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;overflow:hidden}}
 </style>
+<style>
+#gate{position:fixed;inset:0;z-index:50;border:0;padding:20px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#b3152f repeating-linear-gradient(0deg,#0000 0 36px,#8a0f25 36px 39px);color:#fff4df;font:800 18px/1.4 Nunito,sans-serif;cursor:pointer;transition:opacity .7s .35s}
+#gate[hidden]{display:none}
+#gate svg{height:min(58vh,480px);width:auto;max-width:86vw;overflow:visible}
+#gate .leaf{transform-origin:54px 0;transition:transform .9s ease-in}
+#gate.open{opacity:0;pointer-events:none}#gate.open .leaf{transform:scaleX(.08)}
+#gate b{background:#ffcf5c;color:#3b1118;border-radius:14px;padding:14px 34px;font-size:19px;box-shadow:0 5px 0 #c8912a}
+</style>
+<button id="gate" type="button" hidden><svg viewBox="0 0 300 440" aria-hidden="true"><path d="M30 440V130A120 120 0 0 1 270 130V440Z" fill="#fff4df"/><path d="M54 440V134A96 96 0 0 1 246 134V440Z" fill="#ffb74a"/><g class="leaf"><path d="M54 440V134A96 96 0 0 1 246 134V440Z" fill="#0f6146"/><path d="M150 38A96 96 0 0 1 246 134V440H150Z" fill="#0c5039"/><rect x="76" y="290" width="62" height="122" rx="6" fill="#0a4633"/><rect x="162" y="290" width="62" height="122" rx="6" fill="#0a4633"/><circle cx="150" cy="176" r="50" fill="none" stroke="#1d8a63" stroke-width="26"/><circle cx="150" cy="176" r="50" fill="none" stroke="#36a97f" stroke-width="16" stroke-dasharray="5 6"/><g fill="#d6284a"><circle cx="104" cy="156" r="7"/><circle cx="196" cy="156" r="7"/><circle cx="116" cy="212" r="7"/><circle cx="184" cy="212" r="7"/><circle cx="150" cy="126" r="7"/><path d="M150 228C122 204 108 214 112 232C118 248 140 240 150 230C160 240 182 248 188 232C192 214 178 204 150 228ZM146 230L132 268L148 256L152 256L168 268L154 230Z"/></g><circle cx="228" cy="272" r="9" fill="#ffcf5c"/></g><path d="M14 440H286V426H14Z" fill="#fffaf0"/></svg><b>Come in</b><span>There’s music inside</span></button>
 <button id="mus" type="button" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3L17 1V13.500A3 2.600 0 1 1 15 11V5.500L9 6.700V16A3 2.600 0 1 1 7 13.500Z" fill="#ffcf5c"/></svg><span>Play music</span></button>
 <script>
 {
@@ -387,12 +396,18 @@ function shake(t,v){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),a=
 function song(s,t0){const q=60/s.bpm;let t=t0;for(const x of s.n.split(' ')){const[p,d]=x.split(':');ding(midi(p)+12,t,.3,Math.max(1.1,d*q*1.6));t+=d*q}
  s.ch.split(' ').forEach((c,i)=>{const b0=t0+(s.up+i*s.bar)*q,[r,x,y]=CH[c];for(let j=0;j<s.bar;j++){const h=b0+j*q;if(h>=t-.01)break;shake(h,j?.05:.09);if(s.bar===3?j===0:j%2===0)ding(r+12,h,.24,1);else{ding(x,h,.09,.6);ding(y,h,.09,.6)}}});return t}
 function more(){if(ac.currentTime<end-1.5)return;const n=SONGS.flatMap(s=>s.twice?[s,s]:[s]);end=song(n[k++%n.length],Math.max(end,ac.currentTime+.15))}
+function build(){if(ac)return;ac=new(self.AudioContext||self.webkitAudioContext);out=ac.createGain();out.gain.value=.5;const cp=ac.createDynamicsCompressor(),dl=ac.createDelay(1),fb=ac.createGain();dl.delayTime.value=.19;fb.gain.value=.22;out.connect(cp);out.connect(dl);dl.connect(fb).connect(dl);fb.connect(cp);cp.connect(ac.destination);noise=ac.createBuffer(1,ac.sampleRate*.1,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
 async function set(v,save){on=v;b.setAttribute('aria-pressed',v);b.lastElementChild.textContent=v?'Music on':'Play music';if(save)try{localStorage.setItem('santa-music',v?'on':'off')}catch{}
- try{if(v){if(!ac){ac=new(self.AudioContext||self.webkitAudioContext);out=ac.createGain();out.gain.value=.5;const cp=ac.createDynamicsCompressor(),dl=ac.createDelay(1),fb=ac.createGain();dl.delayTime.value=.19;fb.gain.value=.22;out.connect(cp);out.connect(dl);dl.connect(fb).connect(dl);fb.connect(cp);cp.connect(ac.destination);noise=ac.createBuffer(1,ac.sampleRate*.1,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}await ac.resume();clearInterval(tm);more();tm=setInterval(more,400)}else{clearInterval(tm);await ac?.suspend()}}catch(e){console.error(e)}}
+ try{if(v){build();await ac.resume();clearInterval(tm);more();tm=setInterval(more,400)}else{clearInterval(tm);await ac?.suspend()}}catch(e){console.error(e)}}
 b.onclick=()=>set(!on,true);
-/* browsers only allow sound after a tap, so the first tap anywhere starts it, unless this person switched it off before */
-let quiet;try{quiet=localStorage.getItem('santa-music')==='off'}catch{}
-addEventListener('click',e=>{if(!b.contains(e.target)&&!on&&!quiet&&e.isTrusted)set(true)},{once:true});
+/* play on arrival where the browser allows it; most block sound until a tap, so there the front door gives them one */
+const gate=document.getElementById('gate');let quiet;try{quiet=localStorage.getItem('santa-music')==='off'}catch{}
+self.arrived=new Promise(async go=>{
+ if(quiet)return go();
+ try{build();ac.resume().catch(()=>{});for(let i=0;i<6&&ac.state!=='running';i++)await new Promise(r=>setTimeout(r,50))}catch{return go()}
+ if(ac.state==='running'){set(true);return go()}
+ gate.hidden=false;gate.focus({preventScroll:true});
+ gate.onclick=()=>{set(true);gate.classList.add('open');setTimeout(()=>{gate.hidden=true},1100);go()}});
 addEventListener('visibilitychange',()=>{if(on&&ac)document.hidden?ac.suspend():ac.resume()});
 }
 </script>

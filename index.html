@@ -63,6 +63,7 @@ textarea{min-height:112px;resize:vertical;display:block}
 .pw{position:relative}.pw input{padding-right:76px}.pw button{position:absolute;right:3px;top:3px;height:44px;padding:0 13px;border:0;background:none;color:var(--green);font-weight:800;cursor:pointer}
 .go{display:block;width:100%;min-height:54px;margin-top:18px;border:0;border-radius:13px;background:#c01b36;color:#fff;font-weight:800;box-shadow:0 5px 0 #7d0c20;cursor:pointer}
 .go:hover{background:#cf2742}.go:active{transform:translateY(4px);box-shadow:0 1px 0 #7d0c20}.go:disabled{opacity:.65;cursor:wait}
+a.go{text-align:center;text-decoration:none;line-height:54px}.go.wa{background:#177a45;box-shadow:0 5px 0 #0c4a29}.go.wa:hover{background:#1b8a4f}
 .go.alt{background:var(--green);box-shadow:0 5px 0 #073324}.go.alt:hover{background:#137453}
 .lk{display:block;margin:12px auto 0;min-height:44px;border:0;background:none;text-decoration:underline;text-underline-offset:4px;font-weight:800;cursor:pointer}
 .err{color:#a10f28;font-weight:800;margin-top:12px}.err:empty,.ok:empty{display:none}.ok{color:var(--green);font-weight:800;margin-top:12px}
@@ -109,6 +110,7 @@ body{padding-bottom:0}#cf{position:absolute;inset:0;pointer-events:none;overflow
 <div class="v" id="v-none" hidden><h2>Come in from the cold</h2><p id="nonemsg"></p></div>
 
 <form class="v" id="v-setup" hidden><h2>Start your group</h2><p>You’re the host. Set this up once, then invite everyone.</p>
+<div id="snamew" hidden><label for="sname">Your name</label><input id="sname" maxlength="24" autocomplete="off"></div>
 <div class="two"><div><label for="ssize">How many people?</label><input id="ssize" type="number" min="3" max="40" value="10" required></div><div><label for="sbudget">Gift budget</label><input id="sbudget" maxlength="30" value="₹1,000" required></div></div>
 <label for="sdate">Gift exchange day</label><input id="sdate" type="date" required>
 <label for="scode">Choose a host code</label><div class="pw"><input id="scode" type="password" minlength="4" required autocomplete="off"><button type="button">Show</button></div>
@@ -127,6 +129,15 @@ body{padding-bottom:0}#cf{position:absolute;inset:0;pointer-events:none;overflow
 <label for="lpw">Password</label><div class="pw"><input id="lpw" type="password" required autocomplete="current-password"><button type="button">Show</button></div>
 <p class="err" role="alert"></p><button class="go">Log in</button><button type="button" class="lk back">Not you? Go back</button></form>
 
+<form class="v" id="v-join" hidden><h2 id="jt">You’re invited</h2><p id="jm"></p>
+<label for="jn">Your name</label><input id="jn" maxlength="24" required autocomplete="off">
+<label for="jb">About you (optional)</label><textarea id="jb" maxlength="500" placeholder="What you love, what you’re into, what you already own too many of"></textarea><p class="hint">This helps your Santa choose. Your host can see it too.</p>
+<p class="err" role="alert"></p><button class="go">Hang my stocking</button></form>
+
+<div class="v" id="v-sent" hidden><h2 id="st"></h2><p id="sm"></p><a class="go wa" id="swa" target="_blank" rel="noopener">Send on WhatsApp</a><button class="go alt" id="scopy" type="button">Copy the message</button><p class="hint" id="sn" style="margin-top:16px"></p><button class="lk" id="sback" type="button">Change my details</button></div>
+
+<form class="v" id="v-add" hidden><h2 id="at"></h2><p id="ab"></p><p class="err" role="alert"></p><button class="go">Hang their stocking</button><button class="lk" id="askip" type="button">Not now</button></form>
+
 <div class="v" id="v-wait" hidden><h2 id="upt"></h2><p id="upn"></p><p id="upm"></p></div>
 
 <div class="v" id="v-gift" hidden><h2 id="gt"></h2><p id="gm"></p><div class="to" id="to" hidden>You’re giving to<span class="swash" id="toname"></span></div>
@@ -140,16 +151,17 @@ body{padding-bottom:0}#cf{position:absolute;inset:0;pointer-events:none;overflow
 <label for="tool">What do you need?</label><select id="tool"><option value="draw">Draw the names</option><option value="undo">Undo the draw</option><option value="remove">Remove someone</option><option value="add">Add someone without an account</option><option value="code">Get a private code to send</option><option value="edit">Change group details</option></select>
 <p class="hint" id="toolh"></p>
 <div data-t="remove code"><label for="who">Who?</label><select id="who"></select></div>
+<div data-t="paste"><label for="pmsg">Their messages</label><textarea id="pmsg"></textarea></div>
 <div data-t="add"><label for="anm">Their name</label><input id="anm" maxlength="24" autocomplete="off"><label for="abio">About them (optional)</label><textarea id="abio" maxlength="500"></textarea></div>
 <div data-t="edit"><div class="two"><div><label for="esize">People</label><input id="esize" type="number" min="3" max="40"></div><div><label for="ebudget">Budget</label><input id="ebudget" maxlength="30"></div></div><label for="edate">Exchange day</label><input id="edate" type="date"></div>
-<label for="hcode">Host code</label><div class="pw"><input id="hcode" type="password" required autocomplete="off"><button type="button">Show</button></div>
+<div id="hcw"><label for="hcode">Host code</label><div class="pw"><input id="hcode" type="password" required autocomplete="off"><button type="button">Show</button></div></div>
 <p class="err" role="alert"></p><p class="ok" role="status"></p><button class="go" id="toolgo">Draw the names</button>
-<div id="outw" hidden><label for="out">Message to send</label><textarea id="out" readonly></textarea><button class="go alt" id="copy" type="button">Copy message</button></div></form></details></div>
+<div id="outw" hidden><label for="out">Message to send</label><textarea id="out" readonly></textarea><a class="go wa" id="owa" target="_blank" rel="noopener">Send on WhatsApp</a><button class="go alt" id="copy" type="button">Copy message</button></div></form></details></div>
 
 <div id="acct" hidden><button class="lk" id="logout" type="button">Log out</button><button class="lk" id="down" type="button">Take my stocking down</button></div>
 
 <div id="guest"><details id="coded"><summary>My host sent me a code</summary><form id="codef"><label for="pcode">Paste your code</label><textarea id="pcode" required autocomplete="off"></textarea><p class="err" role="alert"></p><button class="go alt">Unwrap it</button></form></details>
-<button class="lk" id="try" type="button">Try it with made-up friends</button></div>
+<button class="lk" id="imhost" type="button" hidden>I’m the host</button><button class="lk" id="try" type="button">Try it with made-up friends</button></div>
 </div></section></div></main>
 
 <style>
@@ -210,6 +222,7 @@ function memory(keep){
 
 /* outside Claude there is no shared database: the group lives in the host's browser and friends get private links */
 const local=!self.claude?.use&&!self.demoClaude;
+let isHost=!self.demoClaude||!!self.demoHost,hostMode=false,invite=null,sent=null,addReq=null;
 let real=null,db=null,demo=false,offs=[],S={},step='start',pend='',me=null,gift=null,giftFor='',opened=false,fromHost=null,canWrite=true,connected=false,seen=null,lateT;
 const holder='h'+b64(rnd(9)).replace(/\W/g,'');
 const peopleOf=q=>q.docs.filter(d=>d.data()?.name).map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.at-b.at);
@@ -237,20 +250,26 @@ function show(v){document.querySelectorAll('.v').forEach(e=>{e.hidden=e.id!=='v-
 function render(){
  const {settings:s,people,draw}=S,ready=s!==undefined&&people&&draw!==undefined,P=people||[];
  const mine=ready&&me&&P.find(p=>p.key===me.key);
- socks(P,s?.size||8);
- $('demo').hidden=!demo;$('mine').hidden=!mine||!!fromHost;$('acct').hidden=!(mine||fromHost);$('down').hidden=!mine||!!draw;
- T('logout',fromHost?'Close':'Log out');$('hostw').hidden=!ready||!s||!canWrite||!!fromHost;$('guest').hidden=!!(mine||fromHost);$('try').hidden=demo;
- T('rb',s?'Spend about '+s.budget:'Stick to the budget');T('rd',s?.date?'Be ready by '+nice(s.date):'Be ready on the day');
+ const friend=local&&!demo&&!fromHost&&!addReq&&(!!invite||(ready&&!s&&!hostMode));
+ if(friend){const h=invite?.h;socks([h&&{name:h,key:'h'},sent&&{name:sent.n,key:'me'}].filter(Boolean),invite?.s||8)}else socks(P,s?.size||8);
+ const alone=friend||!!addReq;
+ $('demo').hidden=!demo;$('mine').hidden=!mine||!!fromHost||alone;$('acct').hidden=!(mine||fromHost)||alone;$('down').hidden=!mine||!!draw;
+ T('logout',fromHost?'Close':'Log out');$('hostw').hidden=!ready||!s||!canWrite||!!fromHost||alone||!(isHost||demo);$('guest').hidden=!!(mine||fromHost||addReq)||(local&&!friend&&!!s&&!demo);$('try').hidden=demo||friend;$('coded').hidden=local&&hostMode&&!friend;$('imhost').hidden=!friend||!!invite;
+ const B=friend?invite&&{budget:invite.g,date:invite.d}:s;T('rb',B?'Spend about '+B.budget:'Stick to the budget');T('rd',B?.date?'Be ready by '+nice(B.date):'Be ready on the day');
  if(fromHost){present(fromHost.g,{name:fromHost.r,bio:fromHost.b},true);return}
+ if(friend){const h=invite?.h||'your host';T('jt',invite?.h?invite.h+'’s Secret Santa':'You’re invited');
+  T('jm',invite?`You’re invited! Spend about ${invite.g}, and we swap gifts on ${nice(invite.d)}.`:'Type your name to join the Secret Santa.');
+  if(sent){T('st','One more step, '+sent.n);T('sm',`Send your name to ${h}. You’re in once ${invite?.h||'they'} ${invite?.h?'gets':'get'} it.`);T('sn',`When the names are drawn, ${h} will send you a private link to your present.`);$('swa').href=wa(sent.m);return show('sent')}return show('join')}
+ if(addReq){if(!ready)return show('load');if(!s){T('nonemsg',`${addReq.n} wants to join, but your group isn’t in this browser. Open this link in the browser where you set the group up. Or copy ${addReq.n}’s whole message and paste it there, under Host tools.`);return show('none')}T('at',`Add ${addReq.n}?`);T('ab',addReq.b||'They didn’t write a bio.');return show('add')}
  if(S.dead||(connected&&!db)){T('nonemsg',S.dead?'The connection to this group was lost. Reload the page to come back in.':'To join a group you need to be signed in to Claude and invited by your host. If your host sent you a code, open your present below.');return show('none')}
  if(!ready)return show('load');
- if(!s){if(canWrite)return show('setup');T('nonemsg','Your host hasn’t opened the group yet. Check back soon.');return show('none')}
+ if(!s){if(canWrite&&isHost)return show('setup');T('nonemsg','Your host hasn’t opened the group yet. Check back soon.');return show('none')}
  fillWho(P);tools();
  if(mine){
   if(document.activeElement!==$('mbio')&&$('mbio').dataset.k!==mine.key+(mine.bio||'')){$('mbio').value=mine.bio||'';$('mbio').dataset.k=mine.key+(mine.bio||'')}
   if(draw)return present(mine.name,P.find(p=>p.key===gift),!!gift);
   const left=s.size-P.length;T('upt','Your stocking is up, '+mine.name);T('upn',ppl(P.length)+' in so far.');
-  T('upm',left>0?`There’s room for ${left} more. The names draw themselves when all ${s.size} are in, or your host can draw sooner.`:'Everyone’s here. Your host can draw the names now.');return show('wait')}
+  T('upm',local&&!demo&&left>0?`There’s room for ${left} more. Send your friends the invite below. The names draw themselves when all ${s.size} are in, or you can draw sooner.`:left>0?`There’s room for ${left} more. The names draw themselves when all ${s.size} are in, or your host can draw sooner.`:'Everyone’s here. Your host can draw the names now.');return show('wait')}
  if(!canWrite){T('nonemsg','You can look, but this link doesn’t let you join. Ask your host to invite you as an editor, or to send you a private code.');return show('none')}
  T('count',P.length?ppl(P.length)+(P.length===1?' has':' have')+' joined so far.':'You’ll be the first one up.');
  show(step)}
@@ -291,8 +310,10 @@ function form(id,fn){const f=$(id),b=f.querySelector('.go:not([type=button])'),e
   catch(x){e.textContent=x.say?x.message:x.code==='invalid_argument'?'You don’t have permission to change this group. Ask your host to invite you as an editor.':'That didn’t save. Check your connection and try again.';if(!x.say)console.error(x)}
   b.disabled=false})}
 const clear=(...i)=>i.forEach(x=>{$(x).value=''});
-form('v-setup',async()=>{const c=$('scode').value,{rec}=await makeKeys(c);
- await locked(async({s})=>{if(s)fail('This group is already open.');await db.doc('game/settings').set({...rec,size:+$('ssize').value,budget:clean($('sbudget').value),date:$('sdate').value})});if(local)$('hcode').value=c;clear('scode')});
+form('v-setup',async()=>{const c=$('scode').value,{rec,pk}=await makeKeys(c),hn=clean($('sname').value);if(local&&!hn)fail('Type your name first.');
+ await locked(async({s})=>{if(s)fail('This group is already open.');await db.doc('game/settings').set({...rec,size:+$('ssize').value,budget:clean($('sbudget').value),date:$('sdate').value,host:hn});
+  if(local){const key=b64(rnd(9)).replace(/\W/g,'x');await db.doc('people/'+pid(hn)).set({name:hn,at:Date.now(),key,...rec,bio:''});setMe({id:pid(hn),key,pk,fresh:true})}});
+ if(local){$('hcode').value=c;$('tool').value='invite';tools();await makeInvite()}clear('scode','sname');render()});
 form('v-start',async()=>{pend=clean($('nm').value);if(!pend)fail('Type your name first.');
  const p=S.people.find(p=>p.id===pid(pend));
  if(p?.manual)fail('Your host added you by hand. '+(local?'Ask them for your private link.':'Ask them for your private code, then paste it below.'));
@@ -303,17 +324,26 @@ form('v-sign',async()=>{const {rec,pk}=await makeKeys($('npw').value),p=await jo
  setMe({id:pid(pend),key:p.key,pk,fresh:!S.people.some(x=>x.key===p.key)});clear('npw','nbio','nm');step='start';await sync()});
 form('v-login',async()=>{const p=S.people.find(p=>p.id===pid(pend));if(!p)fail('That stocking has been taken down.');const pk=await unlock(p,$('lpw').value,'That password doesn’t match. Try again.');setMe({id:p.id,key:p.key,pk});clear('lpw','nm');step='start';await sync()});
 form('biof',async()=>{await db.doc('people/'+me.id).update({bio:$('mbio').value.trim()});return 'Saved.'});
-form('codef',async()=>{const o=await fromCode($('pcode').value);fromHost=o;opened=false;clear('pcode');render()});
+form('codef',async()=>{const o=await fromCode($('pcode').value);if(o.v)invite=o;else if(o.j)fail('That’s a request to join, meant for your host.');else fromHost=o;opened=false;clear('pcode');render()});
+form('v-join',async()=>{const n=clean($('jn').value);if(!n)fail('Type your name first.');const b=$('jb').value.trim();sent={n,m:`Hi${invite?.h?' '+invite.h:''}! Count me in for Secret Santa. Tap to add me:\n\n${page()}#${await toCode({j:1,n,b})}\n\n- ${n}`};render()});
+form('v-add',async()=>{const p=await join(addReq.n,{manual:true,bio:addReq.b});addReq=null;plain();const d=await db.doc('game/draw').get();$('tool').value=d.exists&&d.data().gifts?'code':'invite';render();$('hostf').querySelector('.ok').textContent=p.name+' is in.'+(d.exists&&d.data().gifts?' That’s everyone, so the names are drawn. Now send the private links.':'')});
 
 const TOOLS={draw:['Draw the names','Check that everyone’s stocking is up first. Nobody can join after the draw.'],undo:['Undo the draw','Cancels every drawn name but keeps all logins and bios. Tell the group first, in case someone has already bought a present.'],remove:['Remove them','Takes down one stocking, for someone who dropped out or joined twice. If names are already drawn, undo the draw first.'],add:['Hang their stocking','For a friend who can’t sign in here. After the draw, you send them a private code.'],code:['Make their code','For people you added by hand. It hides who they drew, so you can send it without seeing the name.'],edit:['Save the details','The group can’t be smaller than the number of stockings already up.']};
+const wa=m=>'https://wa.me/?text='+encodeURIComponent(m),page=()=>location.href.split('#')[0];
+const give=m=>{$('out').value=m;$('owa').href=wa(m);$('outw').hidden=false};
+async function makeInvite(){const s=(await db.doc('game/settings').get()).data();give(`🎄 You’re invited to ${s.host?s.host+'’s':'our'} Secret Santa! Tap to join:\n\n${page()}#${await toCode({v:1,h:s.host||'',s:s.size,g:s.budget,d:s.date})}\n\nBudget: ${s.budget}. We swap gifts on ${nice(s.date)}.`)}
 let lastTool='';
 function tools(){const t=$('tool').value;T('toolh',TOOLS[t][1]);T('toolgo',t==='draw'&&S.people?'Draw names for '+ppl(S.people.length):TOOLS[t][0]);
  document.querySelectorAll('[data-t]').forEach(e=>{e.hidden=!e.dataset.t.split(' ').includes(t)});
+ const free=local&&!demo&&['invite','paste','add'].includes(t);$('hcw').hidden=free;$('hcode').required=!free;
  if(t!==lastTool){lastTool=t;$('outw').hidden=true;$('out').value='';document.querySelectorAll('#hostf .err,#hostf .ok').forEach(e=>{e.textContent=''});if(t==='edit'&&S.settings){$('esize').value=S.settings.size;$('ebudget').value=S.settings.budget;$('edate').value=S.settings.date}if(S.people)fillWho(S.people)}}
 function fillWho(P){const l=$('tool').value==='code'?P.filter(p=>p.manual):P,sig=l.map(p=>p.key).join()+'|';if($('who').dataset.s===sig)return;$('who').dataset.s=sig;const v=$('who').value;$('who').replaceChildren(...(l.length?l.map(p=>new Option(p.name,p.key)):[new Option('Nobody yet','')]));if(l.some(p=>p.key===v))$('who').value=v}
 $('tool').onchange=tools;$('who').onchange=()=>{$('outw').hidden=true};
 form('hostf',async()=>{
- const t=$('tool').value,who=$('who').value,pk=await unlock(S.settings,$('hcode').value,'That isn’t the host code.');let msg='';
+ const t=$('tool').value,who=$('who').value,free=local&&!demo&&['invite','paste','add'].includes(t),pk=free?'':await unlock(S.settings,$('hcode').value,'That isn’t the host code.');let msg='';
+ if(t==='invite'){await makeInvite();return 'Send this one message to everyone.'}
+ if(t==='paste'){const got=[],no=[],dup=[];for(const w of $('pmsg').value.split(/\s+/)){if(!/HO-[\w-]+-HO/.test(w))continue;let o;try{o=await fromCode(w)}catch{continue}if(!o.j)continue;if(S.people.some(p=>p.id===pid(String(o.n)))){dup.push(o.n);continue}try{await join(clean(o.n).slice(0,24),{manual:true,bio:String(o.b||'').slice(0,500)});got.push(o.n)}catch(e){if(!e.say)throw e;no.push(e.message)}}
+  if(!got.length)fail(no[0]||(dup.length?dup.join(', ')+(dup.length>1?' are':' is')+' already in.':'')||'No join links found. Copy each friend’s whole message and paste it here.');clear('pmsg');const d=await db.doc('game/draw').get();return got.join(', ')+(got.length>1?' are in.':' is in.')+(no.length?' '+no.join(' '):'')+(d.exists&&d.data().gifts?' That’s everyone, so the names are drawn. Now send the private links.':'')}
  if(t==='add'){const n=clean($('anm').value);if(!n)fail('Type their name first.');await join(n,{manual:true,bio:$('abio').value.trim()});clear('anm','abio');const d=await db.doc('game/draw').get();msg=n+'’s stocking is up.'+(d.exists&&d.data().gifts?' That’s everyone, so the names are drawn.'+(local?' Now send the private links.':''):'')}
  else await locked(async({s,drawn,d,P})=>{
   const p=P.find(p=>p.key===who);
@@ -323,11 +353,13 @@ form('hostf',async()=>{
   if(t==='edit'){const n=+$('esize').value,b=clean($('ebudget').value),day=$('edate').value;if(!(n>=3&&n<=40)||n<P.length)fail('Choose a group size from '+Math.max(3,P.length)+' to 40.');if(!b||!day)fail('Fill in the budget and the day.');await db.doc('game/settings').update({size:n,budget:b,date:day});msg='Saved.'}
   if(t==='reset'){for(const x of P)await db.doc('people/'+x.id).delete();await db.doc('game/draw').delete();await db.doc('game/settings').delete();setMe(null)}
   if(t==='code'){if(!p?.manual)fail('This is for people you added by hand. Anyone who set a password opens their present with it.');if(!drawn)fail('Draw the names first, then come back for the code.');const k=await unseal(pk,d.host[p.key]),to=P.find(x=>x.key===k),code=await toCode({g:p.name,r:to.name,b:to.bio||''});
-   $('out').value=`Hi ${p.name}! Your Secret Santa present is ready. ${local?'Open this link, and don’t show anyone:\n\n'+location.href.split('#')[0]+'#'+code:'Open the Secret Santa page, tap “My host sent me a code” and paste this:\n\n'+code}\n\nBudget: ${s.budget}. We swap gifts on ${nice(s.date)}.`;$('outw').hidden=false;msg='Ready to send to '+p.name+'.'}
+   give(`Hi ${p.name}! Your Secret Santa present is ready. ${local?'Open this link, and don’t show anyone:\n\n'+page()+'#'+code:'Open the Secret Santa page, tap “My host sent me a code” and paste this:\n\n'+code}\n\nBudget: ${s.budget}. We swap gifts on ${nice(s.date)}.`);msg='Ready to send to '+p.name+'.'}
  });
  if(!local||t==='reset')$('hcode').value='';return msg});
 $('copy').onclick=async()=>{const o=$('out');try{await navigator.clipboard.writeText(o.value);T('copy','Copied')}catch{o.focus();o.select();T('copy','Selected. Press copy')}setTimeout(()=>T('copy','Copy message'),2000)};
 
+$('scopy').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(sent.m)}catch{ok=false}T('scopy',ok?'Copied':'Couldn’t copy. Use WhatsApp instead');setTimeout(()=>T('scopy','Copy the message'),2500)};
+$('sback').onclick=()=>{sent=null;render()};$('askip').onclick=()=>{addReq=null;plain();render()};$('imhost').onclick=()=>{invite=sent=null;hostMode=true;plain();render()};
 $('open').onclick=()=>{opened=true;render();$('cf').innerHTML=Array.from({length:42},(_,i)=>`<i style="background:${['#ffcf5c','#d6284a','#157a57','#6bc5e8','#fff'][i%5]};--x:${Math.random()*460-230}px;--y:${Math.random()*420-240}px"></i>`).join('');setTimeout(()=>$('cf').replaceChildren(),2000)};
 $('close').onclick=()=>{opened=false;render()};
 $('logout').onclick=()=>{if(fromHost){fromHost=null;if(local&&location.hash)history.replaceState(null,'',location.pathname)}else setMe(null);step='start';render()};
@@ -345,11 +377,16 @@ $('try').onclick=async()=>{const b=$('try');b.disabled=true;b.textContent='Invit
  demo=true;me=null;canWrite=true;attach(m)}catch(e){console.error(e)}b.disabled=false;b.textContent='Try it with made-up friends'};
 let realWrite=true;
 function wordLocal(){
- document.querySelector('#v-setup>p').textContent='You’re the host. Your group is kept in this browser, so add everyone here and send each person a private link.';
+ document.querySelector('#v-setup>p').textContent='You’re the host. Your group is kept in this browser. Next you’ll get one invite to send to all your friends.';
  document.querySelector('#v-start>p').textContent='Sharing this device? Type your name to join. For everyone else, the host adds them under Host tools.';
- const o=v=>$('tool').querySelector(`[value=${v}]`);o('add').textContent='Add a friend';o('code').textContent='Get a friend’s private link';$('tool').prepend(o('add'),o('code'));$('tool').value='add';$('tool').add(new Option('Start a new group','reset'));$('hostd').open=true;
- TOOLS.add[1]='Add each friend here. Once the names are drawn, send each one their private link.';TOOLS.code=['Make their link','Hides who they drew, so you can send it without seeing the name.'];TOOLS.reset=['Clear everything','Deletes every stocking, the draw and the group details from this browser. Links you already sent keep working.']}
-async function openLink(){if(!location.hash.startsWith('#HO-'))return;try{fromHost=await fromCode(location.hash.slice(1));opened=false}catch(e){fromHost=null;$('coded').open=true;$('codef').querySelector('.err').textContent='That link is incomplete. Copy the whole message from your host and paste it here.'}render()}
+ const o=v=>$('tool').querySelector(`[value=${v}]`);o('add').textContent='Add a friend by hand';o('code').textContent='Get a friend’s private link';$('tool').prepend(new Option('Invite friends','invite'),new Option('Add friends from their messages','paste'),o('code'),o('add'));$('tool').value='invite';$('snamew').hidden=false;$('sname').required=true;$('tool').add(new Option('Start a new group','reset'));$('hostd').open=true;
+ TOOLS.invite=['Make the invite','One link for everyone. Friends type their name and send it back to you.'];TOOLS.paste=['Add them','Paste one message or a whole chat. Everyone in it who asked to join gets a stocking. You can also just tap the link a friend sends you.'];
+ TOOLS.add[1]='For a friend who can’t use the link. Once the names are drawn, send each one their private link.';TOOLS.code=['Make their link','Hides who they drew, so you can send it without seeing the name.'];TOOLS.reset=['Clear everything','Deletes every stocking, the draw and the group details from this browser. Links you already sent keep working.']}
+async function openLink(){
+ fromHost=invite=addReq=sent=null;if(location.hash==='#host')hostMode=true;
+ if(location.hash.startsWith('#HO-'))try{const o=await fromCode(location.hash.slice(1));if(o.v)invite=o;else if(o.j)addReq={n:clean(String(o.n)).slice(0,24),b:String(o.b||'').slice(0,500)};else fromHost=o;opened=false}catch{$('coded').open=true;$('codef').querySelector('.err').textContent='That link is incomplete. Copy the whole message from your host and paste it here.'}
+ render()}
+const plain=()=>history.replaceState(null,'',location.pathname);
 if(local)addEventListener('hashchange',openLink);
 $('leave').onclick=()=>{demo=false;fromHost=null;canWrite=realWrite;me=LS.get();if(real)attach(real);else{offs.forEach(f=>f());offs=[];db=null;S={};render()}render()};
 
@@ -359,7 +396,7 @@ render();
  const c=self.claude;let u=null;
  if(local){wordLocal();connected=true;if(!sub){render();return}real=memory('santa-group');me=LS.get();attach(real);await openLink();return}
  try{[real,u]=c?.use?await Promise.all([c.use('db'),c.use('user').catch(()=>null)]):[null,null]}catch{}
- try{if(await u?.can?.('data.write')===false)realWrite=false}catch{}
+ try{if(await u?.can?.('data.write')===false)realWrite=false;if(await u?.isOwner?.()===false)isHost=false}catch{}
  connected=true;if(demo)return;canWrite=realWrite;me=LS.get();if(real)attach(real);render()})();
 }
 </script>

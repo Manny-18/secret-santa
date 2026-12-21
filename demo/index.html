@@ -23,12 +23,12 @@ footer{text-align:center;padding:0 20px 84px;max-width:720px;margin:auto}footer 
 </style></head><body>
 <header><h1>Four friends, one group</h1><p id="say" role="status">Getting four phones ready.</p><button id="btn" type="button">Take over</button></header>
 <main id="row"></main>
-<footer><p>These are made-up friends, and the draw is random every time. Nothing here is saved.</p><p>To play by hand, tap Take over and use any phone. The host code is “santa”, and every friend’s password is “jingle99”.</p></footer>
+<footer><p>These are made-up friends, and the draw is random every time. Nothing here is saved.</p><p>To play by hand, tap Take over and use any phone. Only Aarav’s has Host tools; the host code is “santa”, and every friend’s password is “jingle99”.</p></footer>
 <script>
 {
 const $=i=>document.getElementById(i),nap=ms=>new Promise(r=>setTimeout(r,ms));
 const F=[['Aarav','Night trains, crime novels, strong chai.'],['Meera','I paint birds. Always out of blue.'],['Kabir','Cricket on Sundays. Hot sauce on everything.'],['Zoya','31 houseplants. Room for one more.']];
-$('row').innerHTML=F.map(f=>`<figure><figcaption>${f[0]}’s phone</figcaption><div class="ph"><iframe title="${f[0]}’s phone"></iframe></div></figure>`).join('');
+$('row').innerHTML=F.map((f,i)=>`<figure><figcaption>${f[0]}’s phone${i?'':' (host)'}</figcaption><div class="ph"><iframe title="${f[0]}’s phone"></iframe></div></figure>`).join('');
 const figs=[...document.querySelectorAll('figure')],fr=figs.map(f=>f.querySelector('iframe'));
 const ro=new ResizeObserver(()=>figs.forEach((f,i)=>{const p=f.querySelector('.ph'),k=p.clientWidth/390;fr[i].style.transform=`scale(${k})`;p.style.height=720*k+18+'px'}));figs.forEach(f=>ro.observe(f));
 let D={},run=0,id=0,hello=[];const pend={};
@@ -49,9 +49,9 @@ async function play(){
  try{
   say('Getting four phones ready.');const y=new Date,yr=y.getFullYear()+(y.getMonth()===11&&y.getDate()>25?1:0);
   D={'game/settings':{...await lockbox('santa'),size:4,budget:'₹1,000',date:yr+'-12-25'}};ok();
-  hello=[];fr.forEach(f=>{f.src='phone.html?'+me});while(hello.filter(Boolean).length<4)await rest(100);await rest(900);
+  hello=[];fr.forEach((f,i)=>{f.src='phone.html?'+me+(i?'':'&host')});while(hello.filter(Boolean).length<4)await rest(100);await rest(900);
   for(const[i,[name,bio]]of F.entries()){
-   mark(i);say([`${name} is first to join. Watch the other phones.`,`${name} joins next.`,`${name} hangs a stocking too.`,`${name} is the last one in. The names will draw themselves.`][i]);
+   mark(i);say([`${name} is the host and joins first. Watch the other phones.`,`${name} joins next.`,`${name} hangs a stocking too.`,`${name} is the last one in. The names will draw themselves.`][i]);
    await go(i,'scroll','.card');await go(i,'type','#nm',name);await go(i,'click','#v-start .go');await go(i,'type','#npw','jingle99');await go(i,'type','#nbio',bio);await go(i,'click','#v-sign .go');
    await go(i,'scroll',i<3?'#v-wait':'#v-gift');await go(i,'scroll','.shelf');await rest(i<3?900:300)}
   mark(-1);say('All four are in and the names are drawn. Everyone has a present.');for(const i of[0,1,2,3])await go(i,'scroll','.card');await rest(1800);

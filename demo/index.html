@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Secret Santa live demo</title>
+<meta name="claude:search" content="A live demo of a Secret Santa app, showing four phones that share one group. Four made-up friends hang their stockings one after another, the names draw themselves, and each opens a present. Plays music-box carols. Viewers can replay it or use any phone by hand. Christmas red and green, with illustrated fireplaces.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0a4633;color:#fff4df;font:500 17px/1.45 Nunito,"Trebuchet MS",sans-serif;overflow-x:clip}
+header{position:sticky;top:0;z-index:2;background:#8a0f25;border-bottom:5px solid #ffcf5c;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+h1{font:400 32px/1.05 "Berkshire Swash",Georgia,serif;margin:0}
+#say{flex:1 1 300px;margin:0;font-weight:800;font-size:18px;min-height:2.6em;display:flex;align-items:center}
+button{font:800 16px Nunito,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#ffcf5c;color:#3b1118;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding:20px 16px;max-width:1700px;margin:auto}
+figure{margin:0}figcaption{text-align:center;font-weight:800;font-size:19px;margin-bottom:8px}
+.ph{position:relative;border:9px solid #1c0a0e;border-radius:30px;overflow:hidden;background:#b3152f;transition:box-shadow .3s}
+.on .ph{box-shadow:0 0 0 5px #ffcf5c}
+iframe{position:absolute;left:0;top:0;width:390px;height:720px;border:0;transform-origin:0 0}
+footer{text-align:center;padding:0 20px 84px;max-width:720px;margin:auto}footer p{margin:0 0 8px}
+@media(max-width:1000px){#row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}figure{flex:0 0 86%;scroll-snap-align:center}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><h1>Four friends, one group</h1><p id="say" role="status">Getting four phones ready.</p><button id="btn" type="button">Take over</button></header>
+<main id="row"></main>
+<footer><p>These are made-up friends, and the draw is random every time. Nothing here is saved.</p><p>To play by hand, tap Take over and use any phone. The host code is “santa”, and every friend’s password is “jingle99”.</p></footer>
+<script>
+{
+const $=i=>document.getElementById(i),nap=ms=>new Promise(r=>setTimeout(r,ms));
+const F=[['Aarav','Night trains, crime novels, strong chai.'],['Meera','I paint birds. Always out of blue.'],['Kabir','Cricket on Sundays. Hot sauce on everything.'],['Zoya','31 houseplants. Room for one more.']];
+$('row').innerHTML=F.map(f=>`<figure><figcaption>${f[0]}’s phone</figcaption><div class="ph"><iframe title="${f[0]}’s phone"></iframe></div></figure>`).join('');
+const figs=[...document.querySelectorAll('figure')],fr=figs.map(f=>f.querySelector('iframe'));
+const ro=new ResizeObserver(()=>figs.forEach((f,i)=>{const p=f.querySelector('.ph'),k=p.clientWidth/390;fr[i].style.transform=`scale(${k})`;p.style.height=720*k+18+'px'}));figs.forEach(f=>ro.observe(f));
+let D={},run=0,id=0,hello=[];const pend={};
+const send=(i,m)=>fr[i].contentWindow.postMessage(m,'*'),share=()=>fr.forEach((_,i)=>send(i,{state:D}));
+addEventListener('message',e=>{const i=fr.findIndex(f=>f.contentWindow===e.source),m=e.data;if(i<0||!m)return;
+ if(m.hello){hello[i]=1;send(i,{state:D})}
+ if(m.write){if(m.write==='delete')delete D[m.p];else D[m.p]=m.write==='set'?m.v:{...D[m.p],...m.v};share();send(i,{ack:m.n})}
+ if(m.done)pend[m.done]?.(m.out);if(m.touch&&run)stop('You’re in charge now. Use any phone; the others update as you go.')});
+const enc=new TextEncoder,b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+async function lockbox(pw){const c=crypto.subtle,k=await c.generateKey({name:'RSA-OAEP',hash:'SHA-256',modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},true,['encrypt','decrypt']),salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const a=await c.deriveKey({name:'PBKDF2',salt,iterations:210000,hash:'SHA-256'},await c.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt']);
+ return{pub:b64(await c.exportKey('spki',k.publicKey)),salt:b64(salt),iv:b64(iv),lock:b64(await c.encrypt({name:'AES-GCM',iv},a,await c.exportKey('pkcs8',k.privateKey)))}}
+function mark(i){figs.forEach((f,j)=>f.classList.toggle('on',i===j));const r=$('row');if(i>=0&&r.scrollWidth>r.clientWidth+4)r.scrollTo({left:figs[i].offsetLeft-r.clientWidth*.07,behavior:'smooth'})}
+function stop(t){run=0;mark(-1);$('say').textContent=t;$('btn').textContent='Play it again'}
+async function play(){
+ const me=run=Date.now(),ok=()=>{if(run!==me)throw 'stopped'},say=t=>{ok();$('say').textContent=t},go=async(i,d,sel,text)=>{ok();const out=await new Promise(r=>{pend[++id]=r;send(i,{do:d,sel,text,id})});ok();return out},rest=async ms=>{await nap(ms);ok()};
+ $('btn').textContent='Take over';mark(-1);
+ try{
+  say('Getting four phones ready.');const y=new Date,yr=y.getFullYear()+(y.getMonth()===11&&y.getDate()>25?1:0);
+  D={'game/settings':{...await lockbox('santa'),size:4,budget:'₹1,000',date:yr+'-12-25'}};ok();
+  hello=[];fr.forEach(f=>{f.src='phone.html?'+me});while(hello.filter(Boolean).length<4)await rest(100);await rest(900);
+  for(const[i,[name,bio]]of F.entries()){
+   mark(i);say([`${name} is first to join. Watch the other phones.`,`${name} joins next.`,`${name} hangs a stocking too.`,`${name} is the last one in. The names will draw themselves.`][i]);
+   await go(i,'scroll','.card');await go(i,'type','#nm',name);await go(i,'click','#v-start .go');await go(i,'type','#npw','jingle99');await go(i,'type','#nbio',bio);await go(i,'click','#v-sign .go');
+   await go(i,'scroll',i<3?'#v-wait':'#v-gift');await go(i,'scroll','.shelf');await rest(i<3?900:300)}
+  mark(-1);say('All four are in and the names are drawn. Everyone has a present.');for(const i of[0,1,2,3])await go(i,'scroll','.card');await rest(1800);
+  const to={};for(const[i,[name]]of F.entries()){mark(i);say(name+' opens a present. Only this phone shows the name.');await go(i,'click','#open');await rest(500);to[name]=await go(i,'text','#toname');await rest(1700)}
+  let c='Aarav',line=c;for(let k=0;k<4;k++){c=to[c];line+=' → '+c}
+  stop('Everyone has someone: '+line+'. On real phones, nobody sees this list.');
+ }catch(e){if(e!=='stopped'){console.error(e);stop('The demo couldn’t finish on this browser. Try playing it again.')}}}
+$('btn').onclick=()=>run?stop('You’re in charge now. Use any phone; the others update as you go.'):play();
+play();
+}
+</script><!--music-->
+<style>
+#mus{position:fixed;right:14px;bottom:14px;z-index:9;display:flex;align-items:center;gap:8px;min-height:46px;padding:0 16px 0 12px;border:3px solid #ffcf5c;border-radius:24px;background:#0a4633;color:#fff;font:800 15px Nunito,sans-serif;cursor:pointer}
+#mus svg{width:20px;height:20px}
+#mus[aria-pressed=false] svg{opacity:.55}
+@media(max-width:600px){#mus{width:46px;padding:0;justify-content:center;right:8px;bottom:10px}#mus span{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;overflow:hidden}}
+</style>
+<button id="mus" type="button" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3L17 1V13.500A3 2.600 0 1 1 15 11V5.500L9 6.700V16A3 2.600 0 1 1 7 13.500Z" fill="#ffcf5c"/></svg><span>Play music</span></button>
+<script>
+{
+/* Three carols long out of copyright (Jingle Bells, Deck the Halls, We Wish You a Merry Christmas), played live as a music box. note:beats */
+const SONGS=[
+{bpm:176,bar:4,up:0,ch:'G G G G C G A D G G G G C G D G',n:'B4:1 B4:1 B4:2 B4:1 B4:1 B4:2 B4:1 D5:1 G4:1.5 A4:.5 B4:4 C5:1 C5:1 C5:1.5 C5:.5 C5:1 B4:1 B4:1 B4:.5 B4:.5 B4:1 A4:1 A4:1 B4:1 A4:2 D5:2 B4:1 B4:1 B4:2 B4:1 B4:1 B4:2 B4:1 D5:1 G4:1.5 A4:.5 B4:4 C5:1 C5:1 C5:1.5 C5:.5 C5:1 B4:1 B4:1 B4:.5 B4:.5 D5:1 D5:1 C5:1 A4:1 G4:4',twice:1},
+{bpm:152,bar:4,up:0,ch:'G G D G G G D G D G G D G G C G',n:'D5:1.5 C5:.5 B4:1 A4:1 G4:1 A4:1 B4:1 G4:1 A4:.5 B4:.5 C5:.5 A4:.5 B4:1.5 A4:.5 G4:1 F#4:1 G4:2 D5:1.5 C5:.5 B4:1 A4:1 G4:1 A4:1 B4:1 G4:1 A4:.5 B4:.5 C5:.5 A4:.5 B4:1.5 A4:.5 G4:1 F#4:1 G4:2 A4:1.5 B4:.5 C5:1 A4:1 B4:1.5 C5:.5 D5:1 A4:1 B4:.5 C#5:.5 D5:1 E5:.5 F#5:.5 G5:1 F#5:1 E5:1 D5:2 D5:1.5 C5:.5 B4:1 A4:1 G4:1 A4:1 B4:1 G4:1 E5:.5 E5:.5 E5:.5 E5:.5 D5:1.5 C5:.5 B4:1 A4:1 G4:2'},
+{bpm:150,bar:3,up:1,ch:'G C A D G E D G',n:'D4:1 G4:1 G4:.5 A4:.5 G4:.5 F#4:.5 E4:1 E4:1 E4:1 A4:1 A4:.5 B4:.5 A4:.5 G4:.5 F#4:1 D4:1 D4:1 B4:1 B4:.5 C5:.5 B4:.5 A4:.5 G4:1 E4:1 D4:.5 D4:.5 E4:1 A4:1 F#4:1 G4:2',twice:1}];
+const b=document.getElementById('mus'),CH={G:[43,59,62],C:[48,60,64],D:[50,57,66],A:[45,57,61],E:[40,55,59]};
+const midi=s=>{const[,l,h,o]=s.match(/([A-G])(#?)(\d)/);return{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[l]+(h?1:0)+(+o+1)*12};
+let ac,out,noise,end=0,k=0,tm,on=false;
+function ding(m,t,v,len){[[1,1],[2,.35],[4.02,.14]].forEach(([r,g])=>{const o=ac.createOscillator(),a=ac.createGain();o.frequency.value=440*2**((m-69)/12)*r;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(v*g,t+.006);a.gain.exponentialRampToValueAtTime(.0004,t+len/r**.4);o.connect(a).connect(out);o.start(t);o.stop(t+len+.05)})}
+function shake(t,v){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),a=ac.createGain();s.buffer=noise;f.type='highpass';f.frequency.value=7500;a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.0004,t+.09);s.connect(f).connect(a).connect(out);s.start(t);s.stop(t+.1)}
+function song(s,t0){const q=60/s.bpm;let t=t0;for(const x of s.n.split(' ')){const[p,d]=x.split(':');ding(midi(p)+12,t,.3,Math.max(1.1,d*q*1.6));t+=d*q}
+ s.ch.split(' ').forEach((c,i)=>{const b0=t0+(s.up+i*s.bar)*q,[r,x,y]=CH[c];for(let j=0;j<s.bar;j++){const h=b0+j*q;if(h>=t-.01)break;shake(h,j?.05:.09);if(s.bar===3?j===0:j%2===0)ding(r+12,h,.24,1);else{ding(x,h,.09,.6);ding(y,h,.09,.6)}}});return t}
+function more(){if(ac.currentTime<end-1.5)return;const n=SONGS.flatMap(s=>s.twice?[s,s]:[s]);end=song(n[k++%n.length],Math.max(end,ac.currentTime+.15))}
+async function set(v,save){on=v;b.setAttribute('aria-pressed',v);b.lastElementChild.textContent=v?'Music on':'Play music';if(save)try{localStorage.setItem('santa-music',v?'on':'off')}catch{}
+ try{if(v){if(!ac){ac=new(self.AudioContext||self.webkitAudioContext);out=ac.createGain();out.gain.value=.5;const cp=ac.createDynamicsCompressor(),dl=ac.createDelay(1),fb=ac.createGain();dl.delayTime.value=.19;fb.gain.value=.22;out.connect(cp);out.connect(dl);dl.connect(fb).connect(dl);fb.connect(cp);cp.connect(ac.destination);noise=ac.createBuffer(1,ac.sampleRate*.1,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}await ac.resume();clearInterval(tm);more();tm=setInterval(more,400)}else{clearInterval(tm);await ac?.suspend()}}catch(e){console.error(e)}}
+b.onclick=()=>set(!on,true);
+/* browsers only allow sound after a tap, so the first tap anywhere starts it, unless this person switched it off before */
+let quiet;try{quiet=localStorage.getItem('santa-music')==='off'}catch{}
+addEventListener('click',e=>{if(!b.contains(e.target)&&!on&&!quiet&&e.isTrusted)set(true)},{once:true});
+addEventListener('visibilitychange',()=>{if(on&&ac)document.hidden?ac.suspend():ac.resume()});
+}
+</script>
+<!--/music-->
+</body></html>

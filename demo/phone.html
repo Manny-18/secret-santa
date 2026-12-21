@@ -44,6 +44,7 @@ header p{font-weight:700;margin-top:6px}
 @keyframes sway{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
 #socks .new .s{animation:hang .8s cubic-bezier(.3,1.6,.5,1)}
 @keyframes hang{from{transform:translateY(-60px) rotate(-14deg);opacity:0}}
+#socks.many b{font-size:13px;margin-inline:2px;padding:0 2px}@media(max-width:420px){#socks.many b{font-size:11.5px}}
 #socks .none b{background:none;box-shadow:none;color:#7a5427;font-weight:700}
 .fire{width:76%;margin:auto}
 .fl{transform-origin:50% 100%;transform-box:fill-box;animation:fl .9s ease-in-out infinite alternate}.fl:nth-of-type(2n){animation-duration:.65s}
@@ -266,7 +267,7 @@ function render(){
  const {settings:s,people,draw}=S,ready=s!==undefined&&people&&draw!==undefined,P=people||[];
  const mine=ready&&me&&P.find(p=>p.key===me.key);
  const friend=local&&!demo&&!fromHost&&!addReq&&(!!invite||(ready&&!s&&!hostMode));
- if(friend){const h=invite?.h;socks([h&&{name:h,key:'h'},sent&&{name:sent.n,key:'me'}].filter(Boolean),invite?.s||8)}else socks(P,s?.size||8);
+ if(friend){const h=invite?.h;socks([h&&{name:h,key:'h'},sent&&{name:sent.n,key:'me'}].filter(Boolean),invite?.s||8)}else socks(P,s?.size||(ready?Math.max(3,+$('ssize').value||10):8));
  const alone=friend||!!addReq;
  $('demo').hidden=!demo;$('mine').hidden=!mine||!!fromHost||alone;$('acct').hidden=!(mine||fromHost)||alone;$('down').hidden=!mine||!!draw;
  T('logout',fromHost?'Close':'Log out');$('hostw').hidden=!ready||!s||!canWrite||!!fromHost||alone||!(isHost||demo);$('guest').hidden=!!(mine||fromHost||addReq)||(local&&!friend&&!!s&&!demo);$('try').hidden=true;$('coded').hidden=local&&hostMode&&!friend;$('imhost').hidden=!friend||!!invite;
@@ -294,7 +295,7 @@ function present(name,to,ok){
  if(o){T('toname',to.name);T('abt','About '+to.name);T('abp',to.bio||'They didn’t write a bio. Time for some detective work.')}else{T('toname','');T('abp','')}
  show('gift')}
 function socks(P,size){
- const n=Math.max(P.length,Math.min(size,Math.max(4,Math.ceil(P.length/4)*4))),sig=P.map(p=>p.key+p.name).join()+n;if($('socks').dataset.s===sig)return;$('socks').dataset.s=sig;
+ const n=Math.max(P.length,Math.min(40,size)),cols=n>20?6:n>12?5:4,sig=P.map(p=>p.key+p.name).join()+n;if($('socks').dataset.s===sig)return;$('socks').dataset.s=sig;$('socks').style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;$('socks').classList.toggle('many',cols>4);
  $('socks').replaceChildren(...Array.from({length:n},(_,i)=>{const li=document.createElement('li'),p=P[i];li.innerHTML=garland+'<b></b>'+sock(i,!p);li.querySelector('b').textContent=p?p.name:'Free';if(!p)li.className='none';else if(seen&&!seen.has(p.key))li.className='new';return li}));
  if(S.people)seen=new Set(P.map(p=>p.key))}
 
@@ -405,7 +406,7 @@ const plain=()=>history.replaceState(null,'',location.pathname);
 if(local)addEventListener('hashchange',openLink);
 $('leave').onclick=()=>{demo=false;fromHost=null;canWrite=realWrite;me=LS.get();if(real)attach(real);else{offs.forEach(f=>f());offs=[];db=null;S={};render()}render()};
 
-const yr=new Date,xmas=(yr.getMonth()===11&&yr.getDate()>25?yr.getFullYear()+1:yr.getFullYear())+'-12-25';$('sdate').value=xmas;
+const yr=new Date,xmas=(yr.getMonth()===11&&yr.getDate()>25?yr.getFullYear()+1:yr.getFullYear())+'-12-25';$('sdate').value=xmas;$('ssize').addEventListener('input',()=>{if(S.settings===null)render()});
 render();
 (async()=>{
  const c=self.demoClaude;let u=null;

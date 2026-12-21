@@ -19,7 +19,7 @@ A Christmas gift exchange you can run from one web page. Hang stockings by the f
 ## Good to know
 
 - There is no server. The group is saved in the host's browser, so open friends' links in that same browser and don't clear its data.
-- Friends' stockings don't appear on each other's phones, only on the host's.
+- A friend's phone remembers their own stocking and present. Everyone else's stockings show as they were when the host made the link, so a fresh invite brings friends up to date.
 - A private link holds the name in scrambled form, not strongly encrypted. Anyone who has the link can open it.
 - The music is *Jingle Bells*, *Deck the Halls* and *We Wish You a Merry Christmas*, played by the browser. It plays on arrival if the browser allows it. Most browsers block sound until a tap, so visitors see a front door first and the music starts when they open it. The music button turns it off, and that lasts until the tab is closed.
 

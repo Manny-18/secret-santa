@@ -239,6 +239,11 @@ function memory(keep){
 /* outside Claude there is no shared database: the group lives in the host's browser and friends get private links */
 const local=!self.claude?.use&&!self.demoClaude;
 let isHost=!self.demoClaude||!!self.demoHost,hostMode=false,invite=null,sent=null,addReq=null;
+/* a friend's own phone remembers their invite, stocking and present; the host's browser holds the group instead */
+const FS={get(){try{return JSON.parse(localStorage.getItem('santa-friend'))||{}}catch{return{}}},put(v){if(!hasGroup())try{localStorage.setItem('santa-friend',JSON.stringify({...FS.get(),...v}))}catch{}}};
+function hasGroup(){try{return(JSON.parse(localStorage.getItem('santa-group'))||[]).some(x=>x[0]==='game/settings')}catch{return false}}
+const same=(a,b)=>clean(String(a)).toLowerCase()===clean(String(b)).toLowerCase(),gid=o=>o&&(o.i||[o.h,o.s,o.g,o.d].join('|')),inList=()=>!!(sent&&invite?.p?.some(n=>same(n,sent.n)));
+const row=a=>{const o=[];a.filter(Boolean).forEach(n=>{if(!o.some(x=>same(x,n)))o.push(String(n).slice(0,24))});return o.map(n=>({name:n,key:n}))};
 let real=null,db=null,demo=false,offs=[],S={},step='start',pend='',me=null,gift=null,giftFor='',opened=false,fromHost=null,canWrite=true,connected=false,seen=null,lateT;
 const holder='h'+b64(rnd(9)).replace(/\W/g,'');
 const peopleOf=q=>q.docs.filter(d=>d.data()?.name).map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.at-b.at);
@@ -267,15 +272,20 @@ function render(){
  const {settings:s,people,draw}=S,ready=s!==undefined&&people&&draw!==undefined,P=people||[];
  const mine=ready&&me&&P.find(p=>p.key===me.key);
  const friend=local&&!demo&&!fromHost&&!addReq&&(!!invite||(ready&&!s&&!hostMode));
- if(friend){const h=invite?.h;socks([h&&{name:h,key:'h'},sent&&{name:sent.n,key:'me'}].filter(Boolean),invite?.s||8)}else socks(P,s?.size||(ready?Math.max(3,+$('ssize').value||10):8));
+ if(fromHost){const q=row(fromHost.p||[fromHost.g]);socks(q,fromHost.p?q.length:4)}else if(friend)socks(row([invite?.h,...(invite?.p||[]),sent?.n]),invite?.s||8);
+ else socks(P,s?.size||(ready?Math.max(3,+$('ssize').value||10):8));
  const alone=friend||!!addReq;
- $('demo').hidden=!demo;$('mine').hidden=!mine||!!fromHost||alone;$('acct').hidden=!(mine||fromHost)||alone;$('down').hidden=!mine||!!draw;
+ $('demo').hidden=!demo;$('mine').hidden=!mine||!!fromHost||alone;$('acct').hidden=!(mine||fromHost)||alone||(local&&!!fromHost&&!hasGroup());$('down').hidden=!mine||!!draw;
  T('logout',fromHost?'Close':'Log out');$('hostw').hidden=!ready||!s||!canWrite||!!fromHost||alone||!(isHost||demo);$('guest').hidden=!!(mine||fromHost||addReq)||(local&&!friend&&!!s&&!demo);$('try').hidden=true;$('coded').hidden=local&&hostMode&&!friend;$('imhost').hidden=!friend||!!invite;
- const B=friend?invite&&{budget:invite.g,date:invite.d}:s;T('rb',B?'Spend about '+B.budget:'Stick to the budget');T('rd',B?.date?'Be ready by '+nice(B.date):'Be ready on the day');
+ const B=fromHost?fromHost.u&&{budget:fromHost.u,date:fromHost.d}:friend?invite&&{budget:invite.g,date:invite.d}:s;T('rb',B?'Spend about '+B.budget:'Stick to the budget');T('rd',B?.date?'Be ready by '+nice(B.date):'Be ready on the day');
  if(fromHost){present(fromHost.g,{name:fromHost.r,bio:fromHost.b},true);return}
  if(friend){const h=invite?.h||'your host';T('jt',invite?.h?invite.h+'’s Secret Santa':'You’re invited');
   T('jm',invite?`You’re invited! Spend about ${invite.g}, and we swap gifts on ${nice(invite.d)}.`:'Type your name to join the Secret Santa.');
-  if(sent){T('st','One more step, '+sent.n);T('sm',`Send your name to ${h}. You’re in once ${invite?.h||'they'} ${invite?.h?'gets':'get'} it.`);T('sn',`When the names are drawn, ${h} will send you a private link to your present.`);$('swa').href=wa(sent.m);return show('sent')}return show('join')}
+  if(sent){const up=inList(),H=invite?.h||'Your host',done=up||sent.done;
+   T('st',done?'Your stocking is up, '+sent.n:'One more step, '+sent.n);
+   T('sm',up?`${H} has added you. Now wait for the names to be drawn.`:sent.done?`You’re in once ${h} adds you. If you didn’t press send in WhatsApp, send it again below.`:`Send your name to ${h}, who will add you to the group.`);
+   T('sn',`This phone remembers you, so come back any time. When the names are drawn, ${h} will send you a private link to your present.`);
+   $('swa').hidden=$('scopy').hidden=up;T('swa',sent.done?'Send again on WhatsApp':'Send on WhatsApp');T('sback',up?'Not you? Change the name':'Change my details');$('swa').href=wa(sent.m);return show('sent')}return show('join')}
  if(addReq){if(!ready)return show('load');if(!s){T('nonemsg',`${addReq.n} wants to join, but your group isn’t in this browser. Open this link in the browser where you set the group up. Or copy ${addReq.n}’s whole message and paste it there, under Host tools.`);return show('none')}T('at',`Add ${addReq.n}?`);T('ab',addReq.b||'They didn’t write a bio.');return show('add')}
  if(S.dead||(connected&&!db)){T('nonemsg',S.dead?'The connection to this group was lost. Reload the page to come back in.':'To join a group you need to be signed in to Claude and invited by your host. If your host sent you a code, open your present below.');return show('none')}
  if(!ready)return show('load');
@@ -340,14 +350,14 @@ form('v-sign',async()=>{const {rec,pk}=await makeKeys($('npw').value),p=await jo
  setMe({id:pid(pend),key:p.key,pk,fresh:!S.people.some(x=>x.key===p.key)});clear('npw','nbio','nm');step='start';await sync()});
 form('v-login',async()=>{const p=S.people.find(p=>p.id===pid(pend));if(!p)fail('That stocking has been taken down.');const pk=await unlock(p,$('lpw').value,'That password doesn’t match. Try again.');setMe({id:p.id,key:p.key,pk});clear('lpw','nm');step='start';await sync()});
 form('biof',async()=>{await db.doc('people/'+me.id).update({bio:$('mbio').value.trim()});return 'Saved.'});
-form('codef',async()=>{const o=await fromCode($('pcode').value);if(o.v)invite=o;else if(o.j)fail('That’s a request to join, meant for your host.');else fromHost=o;opened=false;clear('pcode');render()});
-form('v-join',async()=>{const n=clean($('jn').value);if(!n)fail('Type your name first.');const b=$('jb').value.trim();sent={n,m:`Hi${invite?.h?' '+invite.h:''}! Count me in for Secret Santa. Tap to add me:\n\n${page()}#${await toCode({j:1,n,b})}\n\n- ${n}`};render()});
+form('codef',async()=>{const o=await fromCode($('pcode').value);if(o.v)takeInvite(o,FS.get());else if(o.j)fail('That’s a request to join, meant for your host.');else{fromHost=o;if(local)FS.put({gift:o})}opened=false;clear('pcode');render()});
+form('v-join',async()=>{const n=clean($('jn').value);if(!n)fail('Type your name first.');const b=$('jb').value.trim();sent={n,m:`Hi${invite?.h?' '+invite.h:''}! Count me in for Secret Santa. Tap to add me:\n\n${page()}#${await toCode({j:1,n,b})}\n\n- ${n}`};FS.put({sent,invite});render()});
 form('v-add',async()=>{const p=await join(addReq.n,{manual:true,bio:addReq.b});addReq=null;plain();const d=await db.doc('game/draw').get();$('tool').value=d.exists&&d.data().gifts?'code':'invite';render();$('hostf').querySelector('.ok').textContent=p.name+' is in.'+(d.exists&&d.data().gifts?' That’s everyone, so the names are drawn. Now send the private links.':'')});
 
 const TOOLS={draw:['Draw the names','Check that everyone’s stocking is up first. Nobody can join after the draw.'],undo:['Undo the draw','Cancels every drawn name but keeps all logins and bios. Tell the group first, in case someone has already bought a present.'],remove:['Remove them','Takes down one stocking, for someone who dropped out or joined twice. If names are already drawn, undo the draw first.'],add:['Hang their stocking','For a friend who can’t sign in here. After the draw, you send them a private code.'],code:['Make their code','For people you added by hand. It hides who they drew, so you can send it without seeing the name.'],edit:['Save the details','The group can’t be smaller than the number of stockings already up.']};
 const wa=m=>'https://wa.me/?text='+encodeURIComponent(m),page=()=>location.href.split('#')[0];
 const give=m=>{$('out').value=m;$('owa').href=wa(m);$('outw').hidden=false};
-async function makeInvite(){const s=(await db.doc('game/settings').get()).data();give(`🎄 You’re invited to ${s.host?s.host+'’s':'our'} Secret Santa! Tap to join:\n\n${page()}#${await toCode({v:1,h:s.host||'',s:s.size,g:s.budget,d:s.date})}\n\nBudget: ${s.budget}. We swap gifts on ${nice(s.date)}.`)}
+async function makeInvite(){const s=(await db.doc('game/settings').get()).data();give(`🎄 You’re invited to ${s.host?s.host+'’s':'our'} Secret Santa! Tap to join:\n\n${page()}#${await toCode({v:1,h:s.host||'',s:s.size,g:s.budget,d:s.date,i:s.iv,p:peopleOf(await db.collection('people').get()).map(p=>p.name)})}\n\nBudget: ${s.budget}. We swap gifts on ${nice(s.date)}.`)}
 let lastTool='';
 function tools(){const t=$('tool').value;T('toolh',TOOLS[t][1]);T('toolgo',t==='draw'&&S.people?'Draw names for '+ppl(S.people.length):TOOLS[t][0]);
  document.querySelectorAll('[data-t]').forEach(e=>{e.hidden=!e.dataset.t.split(' ').includes(t)});
@@ -368,14 +378,15 @@ form('hostf',async()=>{
   if(t==='remove'){if(!p)fail('Choose someone to remove.');if(drawn)fail('Names are already drawn. Undo the draw first.');await db.doc('people/'+p.id).delete();msg=p.name+'’s stocking is down.'}
   if(t==='edit'){const n=+$('esize').value,b=clean($('ebudget').value),day=$('edate').value;if(!(n>=3&&n<=40)||n<P.length)fail('Choose a group size from '+Math.max(3,P.length)+' to 40.');if(!b||!day)fail('Fill in the budget and the day.');await db.doc('game/settings').update({size:n,budget:b,date:day});msg='Saved.'}
   if(t==='reset'){for(const x of P)await db.doc('people/'+x.id).delete();await db.doc('game/draw').delete();await db.doc('game/settings').delete();setMe(null)}
-  if(t==='code'){if(!p?.manual)fail('This is for people you added by hand. Anyone who set a password opens their present with it.');if(!drawn)fail('Draw the names first, then come back for the code.');const k=await unseal(pk,d.host[p.key]),to=P.find(x=>x.key===k),code=await toCode({g:p.name,r:to.name,b:to.bio||''});
+  if(t==='code'){if(!p?.manual)fail('This is for people you added by hand. Anyone who set a password opens their present with it.');if(!drawn)fail('Draw the names first, then come back for the code.');const k=await unseal(pk,d.host[p.key]),to=P.find(x=>x.key===k),code=await toCode({g:p.name,r:to.name,b:to.bio||'',u:s.budget,d:s.date,p:P.map(x=>x.name)});
    give(`Hi ${p.name}! Your Secret Santa present is ready. ${local?'Open this link, and don’t show anyone:\n\n'+page()+'#'+code:'Open the Secret Santa page, tap “My host sent me a code” and paste this:\n\n'+code}\n\nBudget: ${s.budget}. We swap gifts on ${nice(s.date)}.`);msg='Ready to send to '+p.name+'.'}
  });
  if(!local||t==='reset')$('hcode').value='';return msg});
 $('copy').onclick=async()=>{const o=$('out');try{await navigator.clipboard.writeText(o.value);T('copy','Copied')}catch{o.focus();o.select();T('copy','Selected. Press copy')}setTimeout(()=>T('copy','Copy message'),2000)};
 
-$('scopy').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(sent.m)}catch{ok=false}T('scopy',ok?'Copied':'Couldn’t copy. Use WhatsApp instead');setTimeout(()=>T('scopy','Copy the message'),2500)};
-$('sback').onclick=()=>{sent=null;render()};$('askip').onclick=()=>{addReq=null;plain();render()};$('imhost').onclick=()=>{invite=sent=null;hostMode=true;plain();render()};
+$('scopy').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText(sent.m);sent.done=true;FS.put({sent});render()}catch{ok=false}T('scopy',ok?'Copied':'Couldn’t copy. Use WhatsApp instead');setTimeout(()=>T('scopy','Copy the message'),2500)};
+$('swa').addEventListener('click',()=>setTimeout(()=>{if(sent){sent.done=true;FS.put({sent});render()}},600));
+$('sback').onclick=()=>{$('jn').value=sent.n;sent=null;FS.put({sent:null});render()};$('askip').onclick=()=>{addReq=null;plain();render()};$('imhost').onclick=()=>{invite=sent=null;hostMode=true;plain();render()};
 $('open').onclick=()=>{opened=true;render();$('cf').innerHTML=Array.from({length:42},(_,i)=>`<i style="background:${['#ffcf5c','#d6284a','#157a57','#6bc5e8','#fff'][i%5]};--x:${Math.random()*460-230}px;--y:${Math.random()*420-240}px"></i>`).join('');setTimeout(()=>$('cf').replaceChildren(),2000)};
 $('close').onclick=()=>{opened=false;render()};
 $('logout').onclick=()=>{if(fromHost){fromHost=null;if(local&&location.hash)history.replaceState(null,'',location.pathname)}else setMe(null);step='start';render()};
@@ -396,11 +407,13 @@ function wordLocal(){
  document.querySelector('#v-setup>p').textContent='You’re the host. Your group is kept in this browser. Next you’ll get one invite to send to all your friends.';
  document.querySelector('#v-start>p').textContent='Sharing this device? Type your name to join. For everyone else, the host adds them under Host tools.';
  const o=v=>$('tool').querySelector(`[value=${v}]`);o('add').textContent='Add a friend by hand';o('code').textContent='Get a friend’s private link';$('tool').prepend(new Option('Invite friends','invite'),new Option('Add friends from their messages','paste'),o('code'),o('add'));$('tool').value='invite';$('snamew').hidden=false;$('sname').required=true;$('tool').add(new Option('Start a new group','reset'));$('hostd').open=true;
- TOOLS.invite=['Make the invite','One link for everyone. Friends type their name and send it back to you.'];TOOLS.paste=['Add them','Paste one message or a whole chat. Everyone in it who asked to join gets a stocking. You can also just tap the link a friend sends you.'];
+ TOOLS.invite=['Make the invite','One link for everyone. Friends type their name and send it back to you. Send a fresh invite any time to show them who has joined so far.'];TOOLS.paste=['Add them','Paste one message or a whole chat. Everyone in it who asked to join gets a stocking. You can also just tap the link a friend sends you.'];
  TOOLS.add[1]='For a friend who can’t use the link. Once the names are drawn, send each one their private link.';TOOLS.code=['Make their link','Hides who they drew, so you can send it without seeing the name.'];TOOLS.reset=['Clear everything','Deletes every stocking, the draw and the group details from this browser. Links you already sent keep working.']}
+function takeInvite(o,old){const keep=gid(old.invite)===gid(o);invite=o;sent=keep&&old.sent||null;FS.put(keep?{invite:o}:{invite:o,sent:null,gift:null})}
 async function openLink(){
- fromHost=invite=addReq=sent=null;if(location.hash==='#host')hostMode=true;
- if(location.hash.startsWith('#HO-'))try{const o=await fromCode(location.hash.slice(1));if(o.v)invite=o;else if(o.j)addReq={n:clean(String(o.n)).slice(0,24),b:String(o.b||'').slice(0,500)};else fromHost=o;opened=false}catch{$('coded').open=true;$('codef').querySelector('.err').textContent='That link is incomplete. Copy the whole message from your host and paste it here.'}
+ fromHost=invite=addReq=sent=null;const old=hasGroup()?{}:FS.get();if(location.hash==='#host')hostMode=true;
+ else if(!location.hash.startsWith('#HO-')){invite=old.invite||null;sent=old.sent||null;fromHost=old.gift||null}
+ if(location.hash.startsWith('#HO-'))try{const o=await fromCode(location.hash.slice(1));if(o.v)takeInvite(o,old);else if(o.j)addReq={n:clean(String(o.n)).slice(0,24),b:String(o.b||'').slice(0,500)};else{fromHost=o;FS.put({gift:o})}opened=false}catch{$('coded').open=true;$('codef').querySelector('.err').textContent='That link is incomplete. Copy the whole message from your host and paste it here.'}
  render()}
 const plain=()=>history.replaceState(null,'',location.pathname);
 if(local)addEventListener('hashchange',openLink);

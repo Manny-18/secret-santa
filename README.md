@@ -17,8 +17,8 @@ A Christmas gift exchange you can run from one web page. Hang stockings by the f
 ## Good to know
 
 - Groups are stored in a Firebase Realtime Database. A group can be read and changed by anyone who has its invite link, so share the link only with the group.
-- Who drew whom is encrypted with each person's password, so it can't be read from the database. Names and bios aren't encrypted.
-- Nobody can recover a password. Before the draw, the host can remove that person so they can join again.
+- Who drew whom is encrypted twice: once for each person's password, and once for the host code. Names and bios aren't encrypted.
+- With the host code, the host can see who has whom, change anyone's match and reset anyone's password. Passwords themselves are never stored.
 - A private link holds the name in scrambled form, not strongly encrypted. Anyone who has the link can open it.
 - The music is *Jingle Bells*, *Deck the Halls* and *We Wish You a Merry Christmas*, played by the browser. It plays on arrival if the browser allows it. Most browsers block sound until a tap, so visitors see a front door first and the music starts when they open it. The music button turns it off, and that lasts until the tab is closed.
 

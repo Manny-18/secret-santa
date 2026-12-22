@@ -11,7 +11,7 @@
             ".validate": "newData.hasChildren(['size', 'budget', 'date', 'pub', 'lock'])"
           },
           "draw": {
-            ".write": "$g.length >= 20 && (!data.exists() || !newData.exists())"
+            ".write": "$g.length >= 20"
           },
           "lock": {
             ".write": "$g.length >= 20 && (!newData.exists() || !data.exists() || data.child('t').val() < now - 6000 || data.child('h').val() === newData.child('h').val())",

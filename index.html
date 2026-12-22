@@ -76,7 +76,8 @@ summary{cursor:pointer;text-align:center;font-weight:800;min-height:44px;line-he
 .gift.open .lid{transform:translate(20px,-90px) rotate(32deg);opacity:0}
 .note{background:#fff;border:2px dashed var(--line);border-radius:14px;padding:16px;margin-top:14px}
 .note h3{font-size:24px;color:var(--red);margin-bottom:6px;overflow-wrap:anywhere}.note p{white-space:pre-wrap;overflow-wrap:anywhere}
-body{padding-bottom:0}#cf{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+body{padding-bottom:0}#board{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}#board li{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px}#board b{color:var(--red)}#board small{display:block;font-size:14px;color:#6b3a35;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:2px}
+#cf{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
 #cf i{position:absolute;width:11px;height:11px;border-radius:2px;left:50%;top:250px;animation:pop 1.9s cubic-bezier(.1,.7,.5,1) forwards}
 @keyframes pop{to{transform:translate(var(--x),var(--y)) rotate(700deg);opacity:0}}
 @media(min-width:940px){.stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:44px;align-items:start;padding:0 20px 90px}.hearth{width:100%}.card{margin:0 auto}}
@@ -121,9 +122,9 @@ body{padding-bottom:0}#cf{position:absolute;inset:0;pointer-events:none;overflow
 <form class="v" id="v-start" hidden><h2>Hang your stocking</h2><p>First time or coming back, start with your name.</p><p id="count"></p>
 <label for="nm">Your name</label><input id="nm" maxlength="24" required autocomplete="off"><p class="err" role="alert"></p><button class="go">Continue</button></form>
 
-<form class="v" id="v-sign" hidden><h2 id="hi"></h2><p>Pick a password of 6 or more characters so only you can open your present.</p>
-<label for="npw">Password</label><div class="pw"><input id="npw" type="password" minlength="6" required autocomplete="new-password"><button type="button">Show</button></div><p class="hint">Use a new one, not one from another account. It can’t be recovered.</p>
-<label for="nbio">About you (optional)</label><textarea id="nbio" maxlength="500" placeholder="What you love, what you’re into, your T-shirt size, what you already own too many of"></textarea><p class="hint">The app shows this only to your Santa. You can change it later.</p>
+<form class="v" id="v-sign" hidden><h2 id="hi"></h2><p>Pick a password of 6 or more characters to open your present later.</p>
+<label for="npw">Password</label><div class="pw"><input id="npw" type="password" minlength="6" required autocomplete="new-password"><button type="button">Show</button></div><p class="hint">Use a new one, not one from another account. If you forget it, your host can reset it.</p>
+<label for="nbio">About you (optional)</label><textarea id="nbio" maxlength="500" placeholder="What you love, what you’re into, your T-shirt size, what you already own too many of"></textarea><p class="hint">Your Santa and your host can see this. You can change it later.</p>
 <p class="err" role="alert"></p><button class="go">Hang my stocking</button><button type="button" class="lk back">Not you? Go back</button></form>
 
 <form class="v" id="v-login" hidden><h2 id="wb"></h2><p>That stocking is already up. Enter its password to continue.</p>
@@ -146,18 +147,20 @@ body{padding-bottom:0}#cf{position:absolute;inset:0;pointer-events:none;overflow
 <div class="note" id="about" hidden><h3 id="abt"></h3><p id="abp"></p></div>
 <button class="go" id="open" type="button">Open my present</button><button class="go alt" id="close" type="button" hidden>Hide it again</button></div>
 
-<div id="mine" hidden><details><summary>My bio</summary><form id="biof"><label for="mbio">About you</label><textarea id="mbio" maxlength="500"></textarea><p class="hint">The app shows this only to your Santa.</p><p class="ok" role="status"></p><p class="err" role="alert"></p><button class="go alt">Save my bio</button></form></details></div>
+<div id="mine" hidden><details><summary>My bio</summary><form id="biof"><label for="mbio">About you</label><textarea id="mbio" maxlength="500"></textarea><p class="hint">Your Santa and your host can see this.</p><p class="ok" role="status"></p><p class="err" role="alert"></p><button class="go alt">Save my bio</button></form></details></div>
 
 <div id="hostw" hidden><details id="hostd"><summary>Host tools</summary><form id="hostf">
-<label for="tool">What do you need?</label><select id="tool"><option value="draw">Draw the names</option><option value="undo">Undo the draw</option><option value="remove">Remove someone</option><option value="add">Add someone without an account</option><option value="code">Get a private code to send</option><option value="edit">Change group details</option></select>
+<label for="tool">What do you need?</label><select id="tool"><option value="draw">Draw the names</option><option value="list">See who has whom</option><option value="match">Change someone’s person</option><option value="pw">Reset someone’s password</option><option value="undo">Undo the draw</option><option value="remove">Remove someone</option><option value="add">Add someone without an account</option><option value="code">Get a private code to send</option><option value="edit">Change group details</option></select>
 <p class="hint" id="toolh"></p>
-<div data-t="remove code"><label for="who">Who?</label><select id="who"></select></div>
+<div data-t="remove code match pw"><label for="who">Who?</label><select id="who"></select></div>
+<div data-t="match"><label for="whom">Should give to</label><select id="whom"></select></div>
+<div data-t="pw"><label for="rpw">Their new password</label><input id="rpw" minlength="6" autocomplete="off"></div>
 <div data-t="paste"><label for="pmsg">Their messages</label><textarea id="pmsg"></textarea></div>
 <div data-t="add"><label for="anm">Their name</label><input id="anm" maxlength="24" autocomplete="off"><label for="abio">About them (optional)</label><textarea id="abio" maxlength="500"></textarea></div>
 <div data-t="edit"><div class="two"><div><label for="esize">People</label><input id="esize" type="number" min="3" max="40"></div><div><label for="ebudget">Budget</label><input id="ebudget" maxlength="30"></div></div><label for="edate">Exchange day</label><input id="edate" type="date"></div>
 <div id="hcw"><label for="hcode">Host code</label><div class="pw"><input id="hcode" type="password" required autocomplete="off"><button type="button">Show</button></div></div>
 <p class="err" role="alert"></p><p class="ok" role="status"></p><button class="go" id="toolgo">Draw the names</button>
-<div id="outw" hidden><label for="out">Message to send</label><textarea id="out" readonly></textarea><a class="go wa" id="owa" target="_blank" rel="noopener">Send on WhatsApp</a><button class="go alt" id="copy" type="button">Copy message</button></div></form></details></div>
+<ol id="board" hidden></ol><div id="outw" hidden><label for="out">Message to send</label><textarea id="out" readonly></textarea><a class="go wa" id="owa" target="_blank" rel="noopener">Send on WhatsApp</a><button class="go alt" id="copy" type="button">Copy message</button></div></form></details></div>
 
 <div id="acct" hidden><button class="lk" id="logout" type="button">Log out</button><button class="lk" id="down" type="button">Take my stocking down</button></div>
 
@@ -341,7 +344,7 @@ async function drawNames(P,s){
  if(P.length<3)fail('You need at least 3 stockings up to draw names.');
  const a=[...P];for(let i=a.length-1;i>0;i--){const m=2**32-2**32%(i+1);let r;do r=crypto.getRandomValues(new Uint32Array(1))[0];while(r>=m);const j=r%(i+1);[a[i],a[j]]=[a[j],a[i]]}
  const gifts={_:'x'},host={};
- await Promise.all(a.map(async(p,i)=>{const to=a[(i+1)%a.length].key;if(p.manual)host[p.key]=await seal(s.pub,to);else gifts[p.key]=await seal(p.pub,to)}));
+ await Promise.all(a.map(async(p,i)=>{const to=a[(i+1)%a.length].key;host[p.key]=await seal(s.pub,to);if(!p.manual)gifts[p.key]=await seal(p.pub,to)}));
  await db.doc('game/draw').set({gifts,host,at:Date.now()})}
 async function join(name,extra){
  return locked(async({s,drawn,P})=>{
@@ -377,7 +380,7 @@ form('codef',async()=>{const o=await fromCode($('pcode').value);if(o.v)takeInvit
 form('v-join',async()=>{const n=clean($('jn').value);if(!n)fail('Type your name first.');const b=$('jb').value.trim();sent={n,m:`Hi${invite?.h?' '+invite.h:''}! Count me in for Secret Santa. Tap to add me:\n\n${page()}#${await toCode({j:1,n,b})}\n\n- ${n}`};FS.put({sent,invite});render()});
 form('v-add',async()=>{const p=await join(addReq.n,{manual:true,bio:addReq.b});addReq=null;plain();const d=await db.doc('game/draw').get();$('tool').value=d.exists&&d.data().gifts?'code':'invite';render();$('hostf').querySelector('.ok').textContent=p.name+' is in.'+(d.exists&&d.data().gifts?' That’s everyone, so the names are drawn. Now send the private links.':'')});
 
-const TOOLS={draw:['Draw the names','Check that everyone’s stocking is up first. Nobody can join after the draw.'],undo:['Undo the draw','Cancels every drawn name but keeps all logins and bios. Tell the group first, in case someone has already bought a present.'],remove:['Remove them','Takes down one stocking, for someone who dropped out or joined twice. If names are already drawn, undo the draw first.'],add:['Hang their stocking','For a friend who can’t sign in here. After the draw, you send them a private code.'],code:['Make their code','For people you added by hand. It hides who they drew, so you can send it without seeing the name.'],edit:['Save the details','The group can’t be smaller than the number of stockings already up.']};
+const TOOLS={list:['Show the list','Shows every match and each person’s bio. Only someone with the host code can open it, so check nobody is looking.'],match:['Change the match','Gives this person someone new. Whoever had that person swaps over to this person’s old match, so everyone still gives and gets one present.'],pw:['Reset the password','Sets a new password for them and keeps their match. Then send it to them; they log in with their name and the new password.'],draw:['Draw the names','Check that everyone’s stocking is up first. Nobody can join after the draw.'],undo:['Undo the draw','Cancels every drawn name but keeps all logins and bios. Tell the group first, in case someone has already bought a present.'],remove:['Remove them','Takes down one stocking, for someone who dropped out or joined twice. If names are already drawn, undo the draw first.'],add:['Hang their stocking','For a friend who can’t sign in here. After the draw, you send them a private code.'],code:['Make their code','For people you added by hand. It hides who they drew, so you can send it without seeing the name.'],edit:['Save the details','The group can’t be smaller than the number of stockings already up.']};
 const wa=m=>'https://wa.me/?text='+encodeURIComponent(m),page=()=>location.href.split('#')[0];
 const give=m=>{$('out').value=m;$('owa').href=wa(m);$('outw').hidden=false};
 async function makeInvite(){const s=(await db.doc('game/settings').get()).data();if(shared)return give(`🎄 You’re invited to ${s.host?s.host+'’s':'our'} Secret Santa! Tap to hang your stocking:\n\n${page()}#g-${group}\n\nBudget: ${s.budget}. We swap gifts on ${nice(s.date)}.`);give(`🎄 You’re invited to ${s.host?s.host+'’s':'our'} Secret Santa! Tap to join:\n\n${page()}#${await toCode({v:1,h:s.host||'',s:s.size,g:s.budget,d:s.date,i:s.iv,p:peopleOf(await db.collection('people').get()).map(p=>p.name)})}\n\nBudget: ${s.budget}. We swap gifts on ${nice(s.date)}.`)}
@@ -385,8 +388,9 @@ let lastTool='';
 function tools(){const t=$('tool').value;T('toolh',TOOLS[t][1]);T('toolgo',t==='draw'&&S.people?'Draw names for '+ppl(S.people.length):TOOLS[t][0]);
  document.querySelectorAll('[data-t]').forEach(e=>{e.hidden=!e.dataset.t.split(' ').includes(t)});
  const free=!local&&!shared||demo?false:['invite','paste','add','device'].includes(t);$('hcw').hidden=free;$('hcode').required=!free;
- if(t!==lastTool){lastTool=t;$('outw').hidden=true;$('out').value='';document.querySelectorAll('#hostf .err,#hostf .ok').forEach(e=>{e.textContent=''});if(t==='edit'&&S.settings){$('esize').value=S.settings.size;$('ebudget').value=S.settings.budget;$('edate').value=S.settings.date}if(S.people)fillWho(S.people)}}
-function fillWho(P){const l=$('tool').value==='code'?P.filter(p=>p.manual):P,sig=l.map(p=>p.key).join()+'|';if($('who').dataset.s===sig)return;$('who').dataset.s=sig;const v=$('who').value;$('who').replaceChildren(...(l.length?l.map(p=>new Option(p.name,p.key)):[new Option('Nobody yet','')]));if(l.some(p=>p.key===v))$('who').value=v}
+ if(t!==lastTool){lastTool=t;$('outw').hidden=true;$('board').hidden=true;$('board').replaceChildren();$('out').value='';document.querySelectorAll('#hostf .err,#hostf .ok').forEach(e=>{e.textContent=''});if(t==='edit'&&S.settings){$('esize').value=S.settings.size;$('ebudget').value=S.settings.budget;$('edate').value=S.settings.date}if(S.people)fillWho(S.people)}}
+function fillWhom(P){const sig=P.map(p=>p.key).join();if($('whom').dataset.s===sig)return;$('whom').dataset.s=sig;const v=$('whom').value;$('whom').replaceChildren(...P.map(p=>new Option(p.name,p.key)));if(P.some(p=>p.key===v))$('whom').value=v}
+function fillWho(P){fillWhom(P);const l=$('tool').value==='code'?P.filter(p=>p.manual):P,sig=l.map(p=>p.key).join()+'|';if($('who').dataset.s===sig)return;$('who').dataset.s=sig;const v=$('who').value;$('who').replaceChildren(...(l.length?l.map(p=>new Option(p.name,p.key)):[new Option('Nobody yet','')]));if(l.some(p=>p.key===v))$('who').value=v}
 $('tool').onchange=tools;$('who').onchange=()=>{$('outw').hidden=true};
 form('hostf',async()=>{
  const t=$('tool').value,who=$('who').value,free=!local&&!shared||demo?false:['invite','paste','add','device'].includes(t),pk=free?'':await unlock(S.settings,$('hcode').value,'That isn’t the host code.');let msg='';
@@ -397,6 +401,18 @@ form('hostf',async()=>{
  if(t==='add'){const n=clean($('anm').value);if(!n)fail('Type their name first.');await join(n,{manual:true,bio:$('abio').value.trim()});clear('anm','abio');const d=await db.doc('game/draw').get();msg=n+'’s stocking is up.'+(d.exists&&d.data().gifts?' That’s everyone, so the names are drawn.'+(local||shared?' Now send the private links.':''):'')}
  else await locked(async({s,drawn,d,P})=>{
   const p=P.find(p=>p.key===who);
+  const need=()=>{if(!drawn)fail('No names have been drawn yet.');const m={};for(const x of P){if(!d.host?.[x.key])fail('This draw was made before the host list existed. Undo the draw and draw again once, and this will work.');m[x.key]=null}return m};
+  const map=async()=>{const m=need();for(const x of P)m[x.key]=await unseal(pk,d.host[x.key]);return m};
+  const save=async(chg,pubs={})=>{const g={...d.gifts},h={...d.host};for(const[k,to]of Object.entries(chg)){const x=P.find(y=>y.key===k);h[k]=await seal(s.pub,to);if(x.manual)delete g[k];else g[k]=await seal(pubs[k]||x.pub,to)}await db.doc('game/draw').set({...d,gifts:g,host:h,at:d.at})};
+  if(t==='list'){const m=await map(),nm=k=>P.find(x=>x.key===k)?.name||'Someone who left';
+   $('board').replaceChildren(...P.map(x=>{const li=document.createElement('li'),b=document.createElement('b'),sm=document.createElement('small'),to=P.find(y=>y.key===m[x.key]);li.append(x.name+' gives to ');b.textContent=nm(m[x.key]);li.append(b);sm.textContent=to?.bio?'About '+to.name+': '+to.bio:'No bio';li.append(sm);return li}));$('board').hidden=false;msg='Everyone has someone. Close Host tools when you’re done.'}
+  if(t==='match'){const m=await map(),to=$('whom').value,p2=P.find(x=>m[x.key]===to);if(!p)fail('Choose who to change.');if(to===p.key)fail('Nobody can be their own Santa.');if(m[p.key]===to)fail(p.name+' already gives to that person.');
+   const old=m[p.key],nm=k=>P.find(x=>x.key===k).name,chg={[p.key]:to};
+   if(p2&&old!==p2.key)chg[p2.key]=old;else if(p2){chg[to]=p2.key;chg[p2.key]=m[to]}
+   await save(chg);msg=Object.entries(chg).map(([k,v])=>`${nm(k)} now gives to ${nm(v)}.`).join(' ')+' They’ll see it next time they open their present.'}
+  if(t==='pw'){if(!p)fail('Choose who to reset.');if(p.manual)fail(p.name+' was added by hand and has no password. Send them a private link instead.');const npw=$('rpw').value;if(npw.length<6)fail('Make the new password 6 or more characters.');
+   const m=drawn?await map():null,{rec}=await makeKeys(npw);await db.doc('people/'+p.id).update(rec);if(drawn)await save({[p.key]:m[p.key]},{[p.key]:rec.pub});
+   give(`Hi ${p.name}! Your Secret Santa password has been reset. Log in with your name and this new password:\n\n${npw}`);$('rpw').value='';msg='Done. Send them the new password.'}
   if(t==='draw'){if(drawn)fail('The names are already drawn. Undo the draw first to redo it.');await drawNames(P,s);msg='Done. Everyone can open their present.'}
   if(t==='undo'){if(!drawn)fail('No names have been drawn yet.');await db.doc('game/draw').delete();msg='The draw is undone. People can join or leave again.'}
   if(t==='remove'){if(!p)fail('Choose someone to remove.');if(drawn)fail('Names are already drawn. Undo the draw first.');await db.doc('people/'+p.id).delete();msg=p.name+'’s stocking is down.'}
